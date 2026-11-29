@@ -2,10 +2,10 @@
 import { TEMPLATES, fontsHref } from '../templates/registry.js';
 import { SAMPLES } from '../demo/samples.js';
 import { LANGS, makeT } from './i18n.js';
-import { SECTIONS, DEFAULT_SECTIONS, calPayload, esc, isCouple } from './sections.js';
+import { SECTIONS, DEFAULT_SECTIONS, calPayload, esc, isCouple, mainEvent } from './sections.js';
 import { OPENINGS } from './openings.js';
 import { createMusic } from './music.js';
-import { buildICS, downloadICS, googleCalUrl } from './calendar.js';
+import { buildICS, downloadICS, googleCalUrl, eventStart, fmtDate } from './calendar.js';
 import { icon, patternFill } from './ornaments.js';
 import { photoOpening, assetBase } from './photo.js';
 import { particles } from './particles.js';
@@ -278,6 +278,7 @@ async function main() {
     tpl, data, t, lang, reduced,
     initials: isCouple(data) ? data.names.map((n) => t.L(n).trim()[0] || '').join('') : (t.L(data.honoree)[0] || ''),
     who,
+    dateStr: fmtDate(eventStart(mainEvent(data), new Date()), t.locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
     unlock: () => startMusic(),
   });
   document.body.classList.remove('gated'); document.body.classList.add('opened');

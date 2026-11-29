@@ -35,7 +35,7 @@ export const TEMPLATES = [
     tagline: { fr: 'Enveloppe scellée d’un mechmoum de jasmin', ar: 'ظرف مختوم بمشموم الياسمين', en: 'An envelope sealed with a jasmine posy' },
     events: ['wedding', 'engagement', 'contract'], style: 'floral', tier: 'prestige', demo: 'wedding',
     opening: 'envelope', openingOpts: { seal: 'jasmine' }, motif: 'mechmoum', divider: 'jasmine', corner: 'floral', pattern: 'dots', mood: 'sweet', song: 'https://www.youtube.com/watch?v=aktY1vejF9Y',
-    photo: { mode: 'seal', focal: [0.52, 0.58], particles: 'petals', colors: ['#ffffff', '#f4f1e2'] },
+    photo: { mode: 'card', focal: [0.52, 0.58], seal: 0.25, particles: 'jasmine', colors: ['#ffffff', '#fbf7ea'], heroCard: true },
     palette: {
       bg: '#eef2e8', paper: '#fdfdf8', ink: '#24331f', muted: '#66745e', accent: '#5f7d4e', accent2: '#2f4a2a', line: 'rgba(47,74,42,.16)', 'btn-ink': '#fff', card: 'rgba(255,255,255,.7)',
       'pat-bg': '#eef2e8', 'pat-a': 'rgba(95,125,78,.28)', 'pat-b': 'rgba(95,125,78,.12)', 'pat-c': '#d7c15a',

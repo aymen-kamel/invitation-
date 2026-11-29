@@ -26,7 +26,7 @@ function hero(ctx) {
   let names, lead, follow;
   if (isCouple(data)) {
     const [a, b] = data.names;
-    const fam = data.families ? `<p class="families">${esc(t.L(data.families[0]))} <span class="amp">${t('andFamilies')}</span> ${esc(t.L(data.families[1]))}</p>` : '';
+    const fam = data.families ? `<p class="families"><span>${esc(t.L(data.families[0]))}</span> <span class="amp">${t('andFamilies')}</span> <span>${esc(t.L(data.families[1]))}</span></p>` : '';
     lead = fam;
     names = `<h1 class="names"><span class="n">${esc(t.L(a))}</span><span class="amp-big" aria-hidden="true">${tpl.amp || '&'}</span><span class="sr-only">${t('andFamilies')}</span><span class="n">${esc(t.L(b))}</span></h1>`;
     follow = `<p class="invite-line">${esc(t.L(data.inviteLine) || t('youAreInvited'))}</p>`;
@@ -41,7 +41,8 @@ function hero(ctx) {
     : tpl.motif === 'none' ? ''
     : tpl.motif === 'monogram' ? waxSeal('initials', { cls: 'motif', text: esc(initials) })
       : heroMotif(tpl.motif, { cls: 'motif' });
-  return `<section class="sec hero" id="hero">
+  const card = tpl.photo?.heroCard;
+  return `<section class="sec hero${card ? ' hero-card' : ''}" id="hero"${card ? ` style="background-image:url('${SITE}openings/${tpl.id}/bg.webp')"` : ''}>
     ${motif ? `<div class="${tpl.photo ? 'hero-seal' : `hero-motif hm-${tpl.motif}`}">${motif}</div>` : ''}
     ${lead}${names}${follow}
     ${divider(tpl.divider || 'diamond')}

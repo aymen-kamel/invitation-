@@ -182,3 +182,4 @@ body.gated #controls .music-btn { display: none; }
 .music-pill { height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line); background: color-mix(in oklab, var(--paper) 90%, transparent); backdrop-filter: blur(8px); color: var(--accent2); font: 600 .85rem/1 var(--font-body); cursor: pointer; box-shadow: 0 8px 22px -10px rgba(0, 0, 0, .4); animation: op-pulse 2.2s ease-in-out infinite; white-space: nowrap; }
 :root[dir='rtl'] .music-pill { font-family: var(--font-ar); font-size: .95rem; }
 body.gated #controls .music-dock { display: none; }
+h1[tabindex='-1']:focus { outline: none; }

@@ -86,3 +86,38 @@ body.opened.has-photo .sec.in { transform: none; }
 }
 .fx-layer { position: fixed; inset: 0; z-index: 2; pointer-events: none; }
 .fx-layer .fx-canvas { opacity: .7; }
+
+/* ── card mode: seal breaks, card rises out of the envelope ── */
+.ph-seal-split { position: absolute; z-index: 2; left: var(--fx); top: var(--fy); width: var(--sw); aspect-ratio: 1; transform: translate(-50%, -50%); pointer-events: none; }
+.ph-sh { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .35)); transition: transform 1.15s cubic-bezier(.55, 0, .85, .35), opacity .5s ease .7s; }
+.ph-sh-l { clip-path: polygon(0 0, 53% 0, 46% 32%, 56% 58%, 47% 100%, 0 100%); }
+.ph-sh-r { clip-path: polygon(53% 0, 100% 0, 100% 100%, 47% 100%, 56% 58%, 46% 32%); }
+.ph-mode-card.is-open .ph-sh-l { transform: translate(-70%, 160%) rotate(-55deg); opacity: 0; }
+.ph-mode-card.is-open .ph-sh-r { transform: translate(70%, 170%) rotate(48deg); opacity: 0; }
+.ph-mode-card .ph-target span { width: 110px; height: 110px; left: -55px; top: -55px; }
+.ph-mode-card.is-open .ph-stage3d { transform: scale(1.1); filter: brightness(.55) blur(3px); transition: transform 2.4s cubic-bezier(.2, .7, .2, 1) .2s, filter 1.4s ease .3s; }
+.ph-card { position: absolute; z-index: 5; left: 50%; top: 50%; width: min(76%, 340px); aspect-ratio: 5 / 7; perspective: 1000px; transform: translate(-50%, 4%) scale(.42); opacity: 0; pointer-events: none; transition: transform 1.5s cubic-bezier(.2, .9, .25, 1) .45s, opacity .5s ease .45s; }
+.ph-card-face { position: absolute; inset: 0; border-radius: 6px; background: var(--paper) center / cover; box-shadow: 0 40px 70px -30px rgba(0, 0, 0, .7), 0 0 0 1px rgba(255, 255, 255, .5) inset; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 18% 14%; text-align: center; transform: rotateX(28deg); transform-origin: 50% 100%; transition: transform 1.6s cubic-bezier(.2, .9, .25, 1) .45s; overflow: hidden; }
+.ph-card-face::after { content: ''; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, .55) 45%, transparent 60%) no-repeat; background-size: 260% 100%; background-position: 130% 0; transition: background-position 1.6s ease 1.5s; }
+.ph-card p { margin: 0; position: relative; }
+.pc-kicker { font: 600 .68rem/1.3 var(--font-body); letter-spacing: .26em; text-transform: uppercase; color: var(--muted); }
+:root[dir='rtl'] .pc-kicker { letter-spacing: 0; font-family: var(--font-ar); font-size: .95rem; }
+.pc-names { display: flex; flex-direction: column; align-items: center; font: 400 clamp(2.1rem, 10vw, 2.9rem)/1.05 var(--font-script); color: var(--accent2); }
+.pc-names em { font: italic 400 .5em/1.3 var(--font-display); color: var(--accent); }
+:root[dir='rtl'] .pc-names { font-family: var(--font-ar-display); font-size: clamp(1.9rem, 9vw, 2.5rem); line-height: 1.35; }
+:root[dir='rtl'] .pc-names em { font-style: normal; }
+.pc-line { width: 48px; height: 1px; background: var(--accent); opacity: .7; }
+.pc-date { font: 600 .9rem/1.3 var(--font-display); color: var(--ink); text-transform: capitalize; }
+.ph-mode-card.is-open .ph-card { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+.ph-mode-card.is-open .ph-card-face { transform: rotateX(0deg); }
+.ph-mode-card.is-open .ph-card-face::after { background-position: -130% 0; }
+.ph-mode-card.is-open .ph-flash { animation: none; }
+
+/* ── hero as a full-screen printed card (template background fully visible) ── */
+.hero.hero-card { min-height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 22% 15% 20%; background: center / cover no-repeat; }
+.has-photo .hero.hero-card + .sec { border-top: 0; }
+.hero-card .hero-seal { width: 92px; height: 92px; margin-bottom: 6px; }
+.hero-card .families { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: .8rem; }
+.hero-card .families .amp { font: italic 400 1rem/1 var(--font-display); color: var(--accent); text-transform: none; }
+.hero-card .message { font-size: .98rem; margin-top: 18px; }
+@media (min-width: 760px) { .hero.hero-card { padding: 120px 90px; } }

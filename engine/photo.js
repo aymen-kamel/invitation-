@@ -1,7 +1,8 @@
 // Photo opening: the template's generated visuals (openings/<id>/closed.webp, open.mp4, seal.webp)
 // brought to life with 3D tilt, parallax, sheen and particles.
 // Modes: 'seal' (dive into the seal), 'doors' (photo splits and swings open in 3D),
-// 'curtains' (photo halves slide apart), 'zoom' (walk through the scene).
+// 'curtains' (photo halves slide apart), 'zoom' (walk through the scene),
+// 'card' (the wax seal breaks in two and an invitation card rises out of the envelope).
 // If openings/<id>/open.mp4 exists it plays instead, then fades into the invitation.
 import { esc } from './sections.js';
 import { SITE } from './site.js';
@@ -45,9 +46,11 @@ export async function photoOpening(stage, ctx) {
       </div>
       <div class="ph-stage3d">
         ${mode === 'doors' || mode === 'curtains' ? half('l') + half('r') : `<div class="ph-img" style="background-image:url('${img}')"></div>`}
+        ${mode === 'card' ? `<div class="ph-seal-split" style="--sw:${(ph.seal || 0.26) * 100}%" aria-hidden="true"><img class="ph-sh ph-sh-l" src="${base}/seal.webp" alt=""><img class="ph-sh ph-sh-r" src="${base}/seal.webp" alt=""></div>` : ''}
         <div class="ph-sheen" aria-hidden="true"></div>
         <div class="ph-vignette" aria-hidden="true"></div>
       </div>
+      ${mode === 'card' ? cardHtml(ctx, base) : ''}
       <div class="ph-flash" aria-hidden="true"></div>
       <div class="ph-target" aria-hidden="true"><span></span><span></span></div>
     </div>
@@ -59,7 +62,7 @@ export async function photoOpening(stage, ctx) {
   const fx1 = particles(scene, ph.particles || 'dust', ph.colors || ['#f3dc9b'], { density: 1 });
   const videoP = hasVideo(`${base}/open.mp4`);
   requestAnimationFrame(() => stage.classList.add('ready'));
-  setTimeout(() => scene.focus({ preventScroll: true }), 60);
+  // no auto-focus: it would draw the keyboard focus ring on touch screens (Tab still reaches it)
 
   await new Promise((resolve) => {
     const go = (e) => {
@@ -87,6 +90,20 @@ export async function photoOpening(stage, ctx) {
   fx1.burst(r.width * fx, r.height * fy, mode === 'seal' ? 70 : 40);
   stage.classList.add('is-open');
   s3d.style.transformOrigin = `${fx * 100}% ${fy * 100}%`;
-  await new Promise((res) => setTimeout(res, reduced ? 250 : ({ doors: 2300, curtains: 2000, seal: 1900, zoom: 2100 }[mode] || 2000)));
+  await new Promise((res) => setTimeout(res, reduced ? 250 : ({ doors: 2300, curtains: 2000, seal: 1900, zoom: 2100, card: 3600 }[mode] || 2000)));
   fx1.stop();
+}
+
+/** The invitation card that rises from the envelope (front face uses the template background). */
+function cardHtml(ctx, base) {
+  const parts = String(ctx.who).split(' & ');
+  const names = parts.length === 2
+    ? `<span>${esc(parts[0])}</span><em>${esc(ctx.t('andFamilies'))}</em><span>${esc(parts[1])}</span>`
+    : `<span>${esc(ctx.who)}</span>`;
+  return `<div class="ph-card" aria-hidden="true"><div class="ph-card-face" style="background-image:url('${base}/bg.webp')">
+    <p class="pc-kicker">${esc(ctx.t('together'))}</p>
+    <p class="pc-names">${names}</p>
+    <p class="pc-line"></p>
+    <p class="pc-date">${esc(ctx.dateStr || '')}</p>
+  </div></div>`;
 }
