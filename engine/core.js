@@ -45,6 +45,7 @@ function applyTheme(tpl) {
   if (tpl.photo && !qs.has('nophoto')) {
     const base = assetBase(tpl);
     root.classList.add('has-photo');
+    if (tpl.illus?.lace) root.classList.add('lace');
     if (tpl.photo.overlay) root.style.setProperty('--bg-overlay', tpl.photo.overlay);
     for (const [href, as] of [[`${base}/closed.webp`, 'image'], [`${base}/bg.webp`, 'image']]) {
       const l = document.createElement('link'); l.rel = 'preload'; l.as = as; l.href = href; document.head.appendChild(l);

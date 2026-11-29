@@ -14,6 +14,10 @@ export function mainEvent(data) {
   return evs[data.mainEvent ?? evs.length - 1] || evs[0];
 }
 
+// Painted illustrations declared per template (openings/<id>/illus/<name>.webp)
+const illusSrc = (tpl, name) => `${SITE}openings/${tpl.id}/illus/${name}.webp`;
+const illus = (tpl, name, cls, alt = '') => tpl.illus?.[name] ? `<img class="illus ${cls}" src="${illusSrc(tpl, tpl.illus[name])}" alt="${alt}" loading="lazy" decoding="async">` : '';
+
 const frame = (tpl) => (tpl.corner ? ['tl', 'tr', 'bl', 'br'].map((p) => corner(tpl.corner, { cls: `c-${p}` })).join('') : '');
 const head = (t, key, tpl) => `<header class="sec-head"><h2 class="sec-title">${esc(t(key))}</h2>${divider(tpl.divider || 'diamond')}</header>`;
 
@@ -70,8 +74,9 @@ function schedule(ctx) {
   if (!data.events?.length) return '';
   const items = data.events.map((ev, i) => {
     const s = eventStart(ev, ctx.now);
-    return `<li class="tl-item">
-      <span class="tl-dot" aria-hidden="true">${i + 1}</span>
+    const pic = tpl.illus?.events?.[ev.kind];
+    return `<li class="tl-item${pic ? ' tl-pic' : ''}">
+      ${pic ? `<img class="illus tl-illus" src="${illusSrc(tpl, pic)}" alt="" loading="lazy" decoding="async">` : `<span class="tl-dot" aria-hidden="true">${i + 1}</span>`}
       <div class="tl-body">
         <h3 class="tl-kind">${esc(t.L(ev.title) || t.kind(ev.kind))}</h3>
         <p class="tl-when">${icon.cal}<span>${esc(fmtDate(s, t.locale, { weekday: 'long', day: 'numeric', month: 'long' }))}</span></p>
@@ -79,7 +84,7 @@ function schedule(ctx) {
         <p class="tl-when">${icon.pin}<span>${esc(t.L(ev.venue))}</span></p>
       </div></li>`;
   }).join('');
-  return `<section class="sec schedule" id="schedule">${head(t, 'scheduleTitle', tpl)}<ol class="timeline">${items}</ol></section>`;
+  return `<section class="sec schedule" id="schedule">${head(t, 'scheduleTitle', tpl)}<ol class="timeline${tpl.illus?.events ? ' timeline-illus' : ''}">${items}</ol></section>`;
 }
 
 // ───────────────── venues + maps + calendar ─────────────────
@@ -106,7 +111,7 @@ function venues(ctx) {
       </div>
     </article>`;
   }).join('');
-  return `<section class="sec venues" id="venues">${head(t, 'venuesTitle', tpl)}<div class="venue-list">${cards}</div></section>`;
+  return `<section class="sec venues" id="venues">${head(t, 'venuesTitle', tpl)}${illus(tpl, 'venue', 'il-venue')}<div class="venue-list">${cards}</div></section>`;
 }
 
 // ───────────────── dress code ─────────────────
@@ -115,7 +120,7 @@ function dresscode(ctx) {
   const dc = data.dressCode;
   if (!dc) return '';
   const sw = (dc.colors || []).map((c) => `<li class="swatch" style="--sw:${esc(c)}"><span class="sr-only">${esc(c)}</span></li>`).join('');
-  return `<section class="sec dresscode" id="dresscode">${head(t, 'dressTitle', tpl)}
+  return `<section class="sec dresscode" id="dresscode">${head(t, 'dressTitle', tpl)}${illus(tpl, 'dress', 'il-dress')}
     <p class="dc-title">${esc(t.L(dc.title))}</p>
     <p class="dc-note">${esc(t.L(dc.note))}</p>
     ${sw ? `<ul class="swatches" aria-label="${esc(t('dressTitle'))}">${sw}</ul>` : ''}
@@ -126,7 +131,11 @@ function dresscode(ctx) {
 function story(ctx) {
   const { t, tpl, data } = ctx;
   const moments = (data.story || []).map((m) => `<li class="moment"><span class="m-year">${esc(t.L(m.when))}</span><p>${esc(t.L(m.text))}</p></li>`).join('');
-  const photos = (data.photos || []).map((p, i) => {
+  // painted templates show only the scenes they have (real client photos always show)
+  const list = (data.photos || []).filter((p, i) => p.src || !tpl.illus?.story || i < tpl.illus.story.length);
+  const photos = list.map((p, i) => {
+    const painted = !p.src && tpl.illus?.story?.[i];
+    if (painted) return `<figure class="polaroid" style="--r:${[-4, 3, -2, 4][i % 4]}deg"><img src="${illusSrc(tpl, painted)}" alt="${esc(t.L(p.caption))}" loading="lazy" decoding="async"><figcaption>${esc(t.L(p.caption))}</figcaption></figure>`;
     if (p.src) return `<figure class="photo"><img src="${esc(p.src)}" alt="${esc(t.L(p.alt))}" loading="lazy" decoding="async" width="600" height="750"></figure>`;
     // Demo placeholder: drawn art instead of stock photos.
     return `<figure class="photo photo-art" style="--hue:${(i * 47) % 360}"><div class="pa-motif">${jasmine({})}</div><figcaption>${esc(t.L(p.caption))}</figcaption></figure>`;
@@ -134,7 +143,7 @@ function story(ctx) {
   if (!moments && !photos) return '';
   return `<section class="sec story" id="story">${head(t, data.story?.length ? 'storyTitle' : 'photosTitle', tpl)}
     ${moments ? `<ol class="moments">${moments}</ol>` : ''}
-    ${photos ? `<div class="photos">${photos}</div>` : ''}
+    ${photos ? `<div class="photos${tpl.illus?.story ? ' polaroids' : ''}">${photos}</div>` : ''}
   </section>`;
 }
 
@@ -149,7 +158,7 @@ function rsvp(ctx) {
   const multi = (data.events || []).length > 1
     ? `<fieldset class="field evs"><legend>${t('whichEvents')}</legend>${data.events.map((ev, i) => `<label class="chk"><input type="checkbox" name="events" value="${i}" checked><span>${esc(t.L(ev.title) || t.kind(ev.kind))}</span></label>`).join('')}</fieldset>`
     : '';
-  return `<section class="sec rsvp" id="rsvp">${head(t, 'rsvpTitle', tpl)}
+  return `<section class="sec rsvp" id="rsvp">${illus(tpl, 'couple', 'il-couple')}${head(t, 'rsvpTitle', tpl)}
     <p class="rsvp-before">${t('rsvpBefore')} <strong>${esc(fmtDate(deadline, t.locale, { day: 'numeric', month: 'long' }))}</strong></p>
     <form class="rsvp-form card" novalidate>${frame(tpl)}
       <label class="field"><span>${t('yourName')}</span><input name="guest_name" autocomplete="name" required maxlength="80"></label>

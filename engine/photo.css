@@ -121,3 +121,39 @@ body.opened.has-photo .sec.in { transform: none; }
 .hero-card .families .amp { font: italic 400 1rem/1 var(--font-display); color: var(--accent); text-transform: none; }
 .hero-card .message { font-size: .98rem; margin-top: 18px; }
 @media (min-width: 760px) { .hero.hero-card { padding: 120px 90px; } }
+
+/* ── painted illustrations (watercolour on paper: multiply drops the white) ── */
+.illus { display: block; mix-blend-mode: multiply; margin: 0 auto; height: auto; }
+.il-venue { width: min(88%, 380px); margin: -8px auto 18px; }
+.il-dress { width: min(70%, 300px); margin: -6px auto 10px; }
+.il-couple { width: min(64%, 270px); margin: -20px auto 4px; }
+/* illustrated timeline: centred stations joined by a dotted line */
+.timeline-illus { text-align: center; max-width: 340px; }
+.timeline-illus::before { inset-inline-start: 50%; inset-block: 40px; width: 0; border-inline-start: 1.5px dashed color-mix(in oklab, var(--accent) 55%, transparent); background: none; }
+.timeline-illus .tl-item { flex-direction: column; align-items: center; gap: 4px; padding-bottom: 34px; }
+.timeline-illus .tl-body { position: relative; background: var(--paper); padding: 4px 18px 6px; border-radius: 14px; }
+.timeline-illus .tl-when { justify-content: center; }
+.tl-illus { width: 156px; position: relative; background: var(--paper); border-radius: 50%; }
+/* polaroids */
+.polaroids { grid-template-columns: 1fr 1fr; gap: 18px 14px; padding: 6px 4px 10px; }
+.polaroid { margin: 0; background: #fff; padding: 8px 8px 0; box-shadow: 0 14px 26px -16px rgba(0, 0, 0, .45), 0 1px 2px rgba(0, 0, 0, .08); transform: rotate(var(--r)); transition: transform .4s ease; }
+.polaroid:hover { transform: rotate(0deg) scale(1.03); }
+.polaroid img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+.polaroid figcaption { font: 400 1.25rem/2.4 var(--font-script); color: var(--accent2); text-align: center; }
+:root[dir='rtl'] .polaroid figcaption { font: 400 1rem/2.6 var(--font-ar-display); }
+.polaroids .polaroid:nth-child(3) { grid-column: span 2; width: 62%; justify-self: center; }
+
+/* ── lace edges + alternating colour bands ── */
+.lace #app { overflow: visible; }
+.lace .sec:not(.hero):nth-child(even) { --band: color-mix(in oklab, var(--accent) 13%, var(--paper)); background: var(--band); }
+.lace .sec:not(.hero):nth-child(even) .tl-body, .lace .sec:not(.hero):nth-child(even) .tl-illus { background: var(--band); }
+.lace .sec:not(.hero):nth-child(even)::before, .lace .sec:not(.hero):nth-child(even)::after {
+  content: ''; position: absolute; left: 0; right: 0; height: 18px; pointer-events: none; z-index: 1;
+  background:
+    radial-gradient(circle at 12px 9px, transparent 2.2px, var(--band) 2.6px) 0 0 / 24px 18px repeat-x;
+  -webkit-mask: radial-gradient(circle at 12px 18px, #000 11.5px, transparent 12px) 0 0 / 24px 18px repeat-x;
+          mask: radial-gradient(circle at 12px 18px, #000 11.5px, transparent 12px) 0 0 / 24px 18px repeat-x;
+}
+.lace .sec:not(.hero):nth-child(even)::before { top: -17px; }
+.lace .sec:not(.hero):nth-child(even)::after { bottom: -17px; transform: scaleY(-1); }
+.lace .sec + .sec { border-top: 0; }
